@@ -1,0 +1,26 @@
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateApplicationDto } from './dto/create-application.dto';
+export declare class ApplicationsService {
+    private readonly prisma;
+    constructor(prisma: PrismaService);
+    create(dto: CreateApplicationDto): Promise<{
+        baseCoefficient: number;
+        finalCoefficient: number;
+        status: import("../generated/prisma/enums").ApplicationStatus;
+        createdAt: Date;
+        publicNumber: string;
+    }>;
+    getStatus(publicNumber: string): Promise<{
+        finalCoefficient: number;
+        competition: {
+            title: string;
+            startsAt: Date;
+        };
+        status: import("../generated/prisma/enums").ApplicationStatus;
+        createdAt: Date;
+        updatedAt: Date;
+        publicNumber: string;
+        assignedStartNumber: number | null;
+        adminComment: string | null;
+    }>;
+}

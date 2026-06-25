@@ -1,0 +1,139 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CompetitionStatus {
+  DRAFT
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  FINISHED
+  ARCHIVED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  TECH_PASSED
+  TECH_FAILED
+  WITHDRAWN
+}
+
+enum Drivetrain {
+  FWD
+  RWD
+  AWD
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+model Competition {
+  id                       String            @id @default(cuid())
+  slug                     String            @unique
+  shortName                String
+  title                    String
+  description              String?
+  city                     String
+  venue                    String?
+  startsAt                 DateTime
+  registrationStartsAt     DateTime
+  registrationEndsAt       DateTime
+  status                   CompetitionStatus @default(DRAFT)
+  engineModifier           Decimal           @default(1.10) @db.Decimal(4, 2)
+  suspensionModifier       Decimal           @default(1.20) @db.Decimal(4, 2)
+  disciplines              Discipline[]
+  classes                  CompetitionClass[]
+  applications             Application[]
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
+}
+
+model Discipline {
+  id            String        @id @default(cuid())
+  competitionId String
+  competition   Competition   @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  name          String
+  slug          String
+  applications  Application[]
+
+  @@unique([competitionId, slug])
+}
+
+model CompetitionClass {
+  id            String        @id @default(cuid())
+  competitionId String
+  competition   Competition   @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  name          String
+  code          String
+  description   String?
+  sortOrder     Int           @default(0)
+  applications  Application[]
+
+  @@unique([competitionId, code])
+}
+
+model Application {
+  id                    String            @id @default(cuid())
+  publicNumber          String            @unique
+  competitionId         String
+  competition           Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  disciplineId          String
+  discipline            Discipline        @relation(fields: [disciplineId], references: [id])
+  classId               String
+  competitionClass      CompetitionClass  @relation(fields: [classId], references: [id])
+
+  lastName              String
+  firstName             String
+  middleName            String?
+  birthDate             DateTime?
+  gender                Gender?
+  city                  String
+  phone                 String
+  email                 String
+  sportRank             String?
+  driverLicense         String?
+  insurancePolicy       String?
+  requestedStartNumber  Int?
+  assignedStartNumber   Int?
+
+  vehicleMake           String
+  vehicleModel          String
+  vehicleNumber         String?
+  drivetrain            Drivetrain
+  powerHp               Int
+  massKg                Int
+  tireBrand             String
+  tireModel             String
+  tireTreadwear         Int?
+
+  engineModified        Boolean           @default(false)
+  forcedInduction       Boolean           @default(false)
+  sportClutch           Boolean           @default(false)
+  differentialLock      Boolean           @default(false)
+  suspensionModified    Boolean           @default(false)
+  modifications         String?
+
+  baseCoefficient       Decimal           @db.Decimal(8, 2)
+  finalCoefficient      Decimal           @db.Decimal(8, 2)
+  coefficientDetails    Json
+  status                ApplicationStatus @default(SUBMITTED)
+  adminComment          String?
+  isPublic              Boolean           @default(false)
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  @@index([competitionId, status])
+  @@index([competitionId, classId])
+  @@index([email])
+}

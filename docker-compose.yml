@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sprint72
+      POSTGRES_USER: sprint72
+      POSTGRES_PASSWORD: sprint72
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sprint72 -d sprint72"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://sprint72:sprint72@db:5432/sprint72?schema=public
+      PORT: 3001
+      WEB_ORIGIN: http://localhost:3000
+      NODE_TLS_REJECT_UNAUTHORIZED: "0"
+      NODE_OPTIONS: --dns-result-order=ipv4first
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/api:/app
+      - api_node_modules:/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "npx prisma generate &&
+      npx prisma db push &&
+      npx prisma db seed &&
+      npm run start:dev"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://localhost:3001/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\"",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      API_INTERNAL_URL: http://api:3001/api
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/web:/app
+      - web_node_modules:/app/node_modules
+      - web_next_cache:/app/.next
+    depends_on:
+      api:
+        condition: service_healthy
+    command: npm run dev
+
+volumes:
+  postgres_data:
+  api_node_modules:
+  web_node_modules:
+  web_next_cache:
