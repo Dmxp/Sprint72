@@ -1,4 +1,8 @@
-import type { CompetitionDetail, CompetitionSummary } from './types';
+import type {
+  AdminOverview,
+  CompetitionDetail,
+  CompetitionSummary,
+} from './types';
 
 const serverApiUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:3001/api';
 
@@ -20,4 +24,9 @@ export function getCompetitions() {
 
 export function getCompetition(slug: string) {
   return apiFetch<CompetitionDetail>(`/competitions/${slug}`);
+}
+export function getAdminOverview() {
+  return apiFetch<AdminOverview>(
+    '/applications/admin/overview',
+  );
 }
