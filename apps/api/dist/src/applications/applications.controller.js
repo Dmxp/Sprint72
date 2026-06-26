@@ -25,6 +25,9 @@ let ApplicationsController = class ApplicationsController {
     create(dto) {
         return this.applicationsService.create(dto);
     }
+    getAdminOverview() {
+        return this.applicationsService.getAdminOverview();
+    }
     getStatus(publicNumber) {
         return this.applicationsService.getStatus(publicNumber);
     }
@@ -37,6 +40,12 @@ __decorate([
     __metadata("design:paramtypes", [create_application_dto_1.CreateApplicationDto]),
     __metadata("design:returntype", void 0)
 ], ApplicationsController.prototype, "create", null);
+__decorate([
+    (0, common_1.Get)('admin/overview'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], ApplicationsController.prototype, "getAdminOverview", null);
 __decorate([
     (0, common_1.Get)(':publicNumber/status'),
     __param(0, (0, common_1.Param)('publicNumber')),

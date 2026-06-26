@@ -8,12 +8,12 @@ export declare class CompetitionsService {
         _count: {
             applications: number;
         };
-        description: string | null;
-        title: string;
-        city: string;
         id: string;
         slug: string;
         shortName: string;
+        title: string;
+        description: string | null;
+        city: string;
         venue: string | null;
         startsAt: Date;
         registrationStartsAt: Date;
@@ -27,44 +27,44 @@ export declare class CompetitionsService {
         suspensionModifier: number;
         applications: {
             finalCoefficient: number;
-            competitionClass: {
-                id: string;
-                name: string;
-                code: string;
-            };
+            id: string;
+            city: string;
+            status: import("../generated/prisma/enums").ApplicationStatus;
+            publicNumber: string;
             lastName: string;
             firstName: string;
-            city: string;
+            assignedStartNumber: number | null;
             vehicleMake: string;
             vehicleModel: string;
             tireBrand: string;
             tireModel: string;
             tireTreadwear: number | null;
-            id: string;
-            status: import("../generated/prisma/enums").ApplicationStatus;
-            publicNumber: string;
-            assignedStartNumber: number | null;
+            competitionClass: {
+                id: string;
+                name: string;
+                code: string;
+            };
         }[];
         disciplines: {
-            competitionId: string;
             id: string;
             slug: string;
+            competitionId: string;
             name: string;
         }[];
         classes: {
-            competitionId: string;
-            description: string | null;
             id: string;
+            description: string | null;
+            competitionId: string;
             name: string;
             code: string;
             sortOrder: number;
         }[];
-        description: string | null;
-        title: string;
-        city: string;
         id: string;
         slug: string;
         shortName: string;
+        title: string;
+        description: string | null;
+        city: string;
         venue: string | null;
         startsAt: Date;
         registrationStartsAt: Date;
